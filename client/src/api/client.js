@@ -1,8 +1,24 @@
 export default async function request(path, { method = "GET", body } = {}) {
+  let bodyType;
+  let headersType;
+
+  if (body) {
+    if (body instanceof FormData) {
+      headersType = {};
+      bodyType = body;
+    } else {
+      headersType = { "Content-Type": "application/json" };
+      bodyType = JSON.stringify(body);
+    }
+  } else {
+    headersType = {};
+    bodyType = undefined;
+  }
+
   const response = await fetch(`/api${path}`, {
     method,
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined,
+    headers: headersType,
+    body: bodyType,
   });
 
   if (response.status === 204) {

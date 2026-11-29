@@ -18,4 +18,29 @@ export const useDocumentsStore = create((set) => ({
 
     set({ documents: data.documents, loaded: true, error: null });
   },
+
+  uploadFile: async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const data = await request("/documents", {
+      method: "POST",
+      body: formData,
+    });
+
+    const newDocument = {
+      id: data.document.documentId,
+      filename: file.name,
+      job_id: data.document.jobId,
+      status: "pending",
+      progress: 0,
+      step: null,
+      error_message: null,
+    };
+
+    set((state) => {
+      const nextDocuments = [...state.documents, newDocument];
+      nextDocuments.sort((a, b) => a.filename.localeCompare(b.filename));
+      return { documents: nextDocuments };
+    });
+  },
 }));
