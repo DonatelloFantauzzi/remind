@@ -43,4 +43,19 @@ export const useDocumentsStore = create((set) => ({
       return { documents: nextDocuments };
     });
   },
+
+  refreshJob: async (jobId) => {
+    const data = await request(`/documents/jobs/${jobId}`);
+    set((state) => {
+      const nextDocuments = state.documents.map((doc) => {
+        if (jobId === doc.job_id) {
+          return { ...doc, ...data.job };
+        }
+        return doc;
+      });
+      return { documents: nextDocuments };
+    });
+
+    return data.job;
+  },
 }));

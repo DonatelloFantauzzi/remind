@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useDocumentsStore } from "./documentsStore";
+import JobProgress from "./JobProgress";
 
 const statusJobClass = {
   done: "bg-success/15 text-success",
@@ -57,16 +58,21 @@ export default function DocumentList() {
         return (
           <li
             key={doc.id}
-            className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-elevated"
+            className="rounded-md px-2 py-1.5 text-sm hover:bg-elevated"
           >
-            <span className="min-w-0 truncate text-fg" title={doc.filename}>
-              {doc.filename}
-            </span>
-            <span
-              className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${statusJobClass[doc.status]}`}
-            >
-              {statusJobLabel[doc.status]}
-            </span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-fg" title={doc.filename}>
+                {doc.filename}
+              </span>
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${statusJobClass[doc.status]}`}
+              >
+                {statusJobLabel[doc.status]}
+              </span>
+            </div>
+            {doc.status !== "done" && doc.status !== "failed" && (
+              <JobProgress jobId={doc.job_id} progress={doc.progress} />
+            )}
           </li>
         );
       })}
