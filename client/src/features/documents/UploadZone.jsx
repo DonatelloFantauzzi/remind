@@ -2,11 +2,13 @@ import { useState } from "react";
 import { useDocumentsStore } from "./documentsStore.js";
 
 const zoneBaseClass =
-  "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-secondary";
+  "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-secondary";
+const zoneSmallClass = "px-6 py-12";
+const zoneLargeClass = "min-h-80 px-8 py-16 md:min-h-[calc(100vh-10rem)]";
 const zoneIdleClass = "border-line bg-surface hover:bg-elevated";
 const zoneDraggingClass = "border-secondary bg-secondary/10";
 
-export default function UploadZone() {
+export default function UploadZone({ large }) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadErrors, setUploadErrors] = useState([]);
   const uploadFile = useDocumentsStore((state) => state.uploadFile);
@@ -60,7 +62,7 @@ export default function UploadZone() {
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        className={`${zoneBaseClass} ${isDragging ? zoneDraggingClass : zoneIdleClass}`}
+        className={`${zoneBaseClass} ${isDragging ? zoneDraggingClass : zoneIdleClass} ${large ? zoneLargeClass : zoneSmallClass}`}
       >
         {/* sull'input: onChange */}
         <input
