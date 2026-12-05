@@ -73,6 +73,11 @@ export default function DocumentList() {
             {doc.status !== "done" && doc.status !== "failed" && (
               <JobProgress jobId={doc.job_id} progress={doc.progress} />
             )}
+            {doc.status === "failed" && (
+              <p className="mt-1 text-xs leading-snug text-danger">
+                {doc.error_message}
+              </p>
+            )}
           </li>
         );
       })}
