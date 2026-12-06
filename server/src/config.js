@@ -18,6 +18,10 @@ const config = {
   githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
   appUrl: process.env.APP_URL,
   allowedEmails,
+  embeddingProvider: process.env.EMBEDDING_PROVIDER,
+  ollamaUrl: process.env.OLLAMA_URL || "http://localhost:11434",
+  cloudflareAccountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+  cloudflareApiToken: process.env.CLOUDFLARE_API_TOKEN,
 };
 
 if (!config.databaseUrl) {
@@ -46,6 +50,21 @@ if (!config.githubClientId) {
 
 if (!config.githubClientSecret) {
   throw new Error("GITHUB_CLIENT_SECRET mancante");
+}
+
+if (
+  !config.embeddingProvider ||
+  (config.embeddingProvider !== "ollama" &&
+    config.embeddingProvider !== "cloudflare")
+) {
+  throw new Error("EMBEDDING_PROVIDER mancante o diverso da ollama/cloudflare");
+}
+
+if (
+  config.embeddingProvider === "cloudflare" &&
+  (!config.cloudflareAccountId || !config.cloudflareApiToken)
+) {
+  throw new Error("CLOUDFLARE_ACCOUNT_ID o CLOUDFLARE_API_TOKEN mancanti");
 }
 
 export default config;
