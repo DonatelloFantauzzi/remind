@@ -47,3 +47,9 @@ export async function findJobById(jobId, userId) {
 
   return result.rows[0];
 }
+
+export async function requeueStuckJobs() {
+  await pool.query(
+    "UPDATE jobs SET status='pending', updated_at=now() WHERE status='processing' AND updated_at < now() - INTERVAL '5 minutes'",
+  );
+}
