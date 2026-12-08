@@ -11,9 +11,12 @@ import {
   createChunk,
 } from "../modules/documents/documents.queries.js";
 import { chunkText } from "../modules/documents/chunk.js";
+import { updateJobProgress } from "./jobs.queries.js";
+import { embedTexts } from "../ai/index.js";
 
 // Quanto aspettare prima del prossimo giro quando la fila è vuota, in millisecondi
 const idleDelayMs = 3000;
+const embeddingBatchSize = 16;
 const userErrorMessage = `Elaborazione del documento non riuscita`;
 
 // Un giro: prende al massimo un job e lo lavora.
@@ -35,11 +38,44 @@ async function processNextJob() {
 
   const chunks = chunkText(document.text);
 
+  await updateJobProgress(job.id, "embedding", 10);
+
+  const chunkContents = chunks.map((chunk) => {
+    return chunk.content;
+  });
+
+  const vectors = [];
+  try {
+    for (
+      let batchStart = 0;
+      batchStart < chunkContents.length;
+      batchStart += embeddingBatchSize
+    ) {
+      const batch = chunkContents.slice(
+        batchStart,
+        batchStart + embeddingBatchSize,
+      );
+      const batchVectors = await embedTexts(batch);
+      vectors.push(...batchVectors);
+      const progress = Math.round(
+        10 + (vectors.length / chunkContents.length) * 80,
+      );
+      await updateJobProgress(job.id, "embedding", progress);
+    }
+    if (vectors.length !== chunkContents.length) {
+      throw new Error(`le lunghezze dei vettori e dei chunk non sono uguali`);
+    }
+  } catch (error) {
+    console.error(error);
+    await failJob(job.id, userErrorMessage);
+    return true;
+  }
+
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
-    for (const chunk of chunks) {
+    for (const [chunkPosition, chunk] of chunks.entries()) {
       await createChunk(
         client,
         job.document_id,
@@ -48,6 +84,7 @@ async function processNextJob() {
         chunk.startOffset,
         chunk.endOffset,
         chunk.content,
+        vectors[chunkPosition],
       );
     }
     await completeJob(client, job.id);

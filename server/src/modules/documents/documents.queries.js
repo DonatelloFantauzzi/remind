@@ -38,10 +38,19 @@ export async function createChunk(
   startOffset,
   endOffset,
   content,
+  embedding,
 ) {
   await client.query(
-    "INSERT INTO chunks(document_id, user_id, chunk_index, start_offset, end_offset, content) VALUES($1, $2, $3, $4, $5, $6)",
-    [documentId, userId, chunkIndex, startOffset, endOffset, content],
+    "INSERT INTO chunks(document_id, user_id, chunk_index, start_offset, end_offset, content, embedding) VALUES($1, $2, $3, $4, $5, $6, $7)",
+    [
+      documentId,
+      userId,
+      chunkIndex,
+      startOffset,
+      endOffset,
+      content,
+      JSON.stringify(embedding),
+    ],
   );
 }
 

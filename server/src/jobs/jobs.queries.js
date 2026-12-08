@@ -53,3 +53,10 @@ export async function requeueStuckJobs() {
     "UPDATE jobs SET status='pending', updated_at=now() WHERE status='processing' AND updated_at < now() - INTERVAL '5 minutes'",
   );
 }
+
+export async function updateJobProgress(jobId, step, progress) {
+  await pool.query(
+    "UPDATE jobs SET step=$2, progress=$3, updated_at=now() WHERE id=$1",
+    [jobId, step, progress],
+  );
+}
