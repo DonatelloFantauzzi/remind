@@ -6,4 +6,8 @@ const connectionString = config.databaseUrl;
 
 const pool = new Pool({ connectionString });
 
+pool.on("error", (err) =>
+  console.error("Connessione inattiva del pool chiusa:", err),
+);
+
 export default pool;

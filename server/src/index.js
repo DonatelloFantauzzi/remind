@@ -6,6 +6,8 @@ import { requeueStuckJobs } from "./jobs/jobs.queries.js";
 
 const PORT = config.port;
 
+const requeueIntervalMs = 60000;
+
 // 3. Accendi l'app su quella porta
 //    e quando è pronta stampa in console un messaggio con la porta
 app.listen(PORT, async () => {
@@ -17,4 +19,12 @@ app.listen(PORT, async () => {
     console.error(error);
   }
   startWorker();
+
+  setInterval(async () => {
+    try {
+      await requeueStuckJobs();
+    } catch (error) {
+      console.error(error);
+    }
+  }, requeueIntervalMs);
 });
