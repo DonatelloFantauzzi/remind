@@ -45,10 +45,12 @@ export default function CommandSearch({ onClose }) {
                 className="w-full cursor-pointer px-4 py-3 text-left hover:bg-elevated focus-visible:bg-elevated focus-visible:outline-none"
                 onClick={onClose}
               >
-                <p className="line-clamp-3 text-sm text-fg">{result.content}</p>
-                <p className="mt-1 truncate text-xs text-muted">
+                <span className="line-clamp-3 text-sm text-fg">
+                  {result.content}
+                </span>
+                <span className="block mt-1 truncate text-xs text-muted">
                   {result.filename}
-                </p>
+                </span>
               </button>
             </li>
           );
@@ -119,8 +121,26 @@ export default function CommandSearch({ onClose }) {
             maxLength={maxQuestionLength}
             placeholder="Fai una domanda sui tuoi documenti…"
             aria-label="Domanda"
-            className="min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-muted focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           />
+          <button
+            type="button"
+            aria-label="Chiudi la ricerca"
+            className=" cursor-pointer ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-elevated focus-visible:bg-elevated"
+            onClick={onClose}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </form>
 
         <div className="max-h-[60vh] overflow-y-auto">{resultsContent}</div>
