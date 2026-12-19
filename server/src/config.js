@@ -22,6 +22,7 @@ const config = {
   ollamaUrl: process.env.OLLAMA_URL || "http://localhost:11434",
   cloudflareAccountId: process.env.CLOUDFLARE_ACCOUNT_ID,
   cloudflareApiToken: process.env.CLOUDFLARE_API_TOKEN,
+  generationProvider: process.env.GENERATION_PROVIDER,
 };
 
 if (!config.databaseUrl) {
@@ -61,7 +62,18 @@ if (
 }
 
 if (
-  config.embeddingProvider === "cloudflare" &&
+  !config.generationProvider ||
+  (config.generationProvider !== "ollama" &&
+    config.generationProvider !== "cloudflare")
+) {
+  throw new Error(
+    "GENERATION_PROVIDER mancante o diverso da ollama/cloudflare",
+  );
+}
+
+if (
+  (config.embeddingProvider === "cloudflare" ||
+    config.generationProvider === "cloudflare") &&
   (!config.cloudflareAccountId || !config.cloudflareApiToken)
 ) {
   throw new Error("CLOUDFLARE_ACCOUNT_ID o CLOUDFLARE_API_TOKEN mancanti");
