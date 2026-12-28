@@ -6,6 +6,7 @@ import routerAuth from "./modules/auth/auth.routes.js";
 import notFound from "./middleware/notFound.js";
 import routerDocuments from "./modules/documents/documents.routes.js";
 import routerSearch from "./modules/search/search.routes.js";
+import routerChat from "./modules/chat/chat.routes.js";
 
 const app = express();
 
@@ -26,6 +27,8 @@ app.use("/api/auth", routerAuth);
 app.use("/api/documents", routerDocuments);
 
 app.use("/api/search", routerSearch);
+
+app.use("/api/chat", routerChat);
 
 app.get("/api/health", async (req, res) => {
   const result = await pool.query("SELECT now()");

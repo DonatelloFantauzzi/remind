@@ -1,13 +1,32 @@
 // Service del modulo chat: dalla domanda alla risposta con le fonti (fase 5)
 import { searchChunks } from "../search/search.service.js";
 import { generateText } from "../../ai/index.js";
+import {
+  createConversation,
+  createMessage,
+  createMessageSource,
+  findConversationById,
+  touchConversation,
+} from "./chat.queries.js";
+import pool from "../../db/pool.js";
 // Costanti
 const similarityThreshold = 0.5;
 const maxSourceChunks = 5;
 const notFoundAnswer = "Non lo trovo nei tuoi documenti.";
 const systemPrompt = `Rispondi in italiano usando solo le fonti fornite. Cita ogni fonte usata con il suo numero tra quadre, per esempio [1]. Se la risposta non si trova nelle fonti, rispondi esattamente: ${notFoundAnswer}`;
+const citationPattern = /\[([\d, ]+)\]/g;
 
-export async function askQuestion(userId, question) {
+export async function askQuestion(userId, question, conversationId) {
+  let answer;
+  let sources;
+  if (conversationId) {
+    const conversation = await findConversationById(conversationId, userId);
+    if (!conversation) {
+      const error = new Error("Conversazione non trovata");
+      error.status = 404;
+      throw error;
+    }
+  }
   // 1. ricerca e filtro sulla soglia
   const results = await searchChunks(userId, question);
   const relevantChunks = results
@@ -15,25 +34,89 @@ export async function askQuestion(userId, question) {
     .slice(0, maxSourceChunks);
 
   if (relevantChunks.length === 0) {
-    return { answer: notFoundAnswer, sources: [] };
+    answer = notFoundAnswer;
+    sources = [];
+  } else {
+    // 2. il prompt
+    const sourcesText = relevantChunks
+      .map((chunk, index) => {
+        return `[${index + 1}] ${chunk.filename}\n${chunk.content}`;
+      })
+      .join("\n\n");
+
+    const messages = [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: `${sourcesText}\n\nDomanda: ${question}` },
+    ];
+
+    // 3. la risposta del modello
+    answer = await generateText(messages);
+
+    // 4. le citazioni
+    const citationMatches = [...answer.matchAll(citationPattern)];
+
+    const citedNumbers = citationMatches.flatMap((match) =>
+      match[1].split(",").map((part) => Number(part)),
+    );
+
+    const validNumbers = [
+      ...new Set(
+        citedNumbers.filter((n) => n >= 1 && n <= relevantChunks.length),
+      ),
+    ];
+
+    sources = validNumbers.map((n) => {
+      const chunk = relevantChunks[n - 1];
+      return {
+        citationNumber: n,
+        chunkId: chunk.id,
+        documentId: chunk.document_id,
+        filename: chunk.filename,
+      };
+    });
   }
 
-  // 2. il prompt
-  const sourcesText = relevantChunks
-    .map((chunk, index) => {
-      return `[${index + 1}] ${chunk.filename}\n${chunk.content}`;
-    })
-    .join("\n\n");
+  const client = await pool.connect();
+  let currentConversationId;
 
-  const messages = [
-    { role: "system", content: systemPrompt },
-    { role: "user", content: `${sourcesText}\n\nDomanda: ${question}` },
-  ];
+  try {
+    await client.query("BEGIN");
+    currentConversationId = conversationId;
 
-  // 3. la risposta del modello
-  const answer = await generateText(messages);
+    if (!currentConversationId) {
+      const newConversation = await createConversation(
+        client,
+        userId,
+        question,
+      );
+      currentConversationId = newConversation.id;
+    }
 
-  return answer;
+    await createMessage(client, currentConversationId, "user", question);
+    const assistantMessage = await createMessage(
+      client,
+      currentConversationId,
+      "assistant",
+      answer,
+    );
 
-  // 4. le citazioni
+    for (const source of sources) {
+      await createMessageSource(
+        client,
+        assistantMessage.id,
+        source.chunkId,
+        source.citationNumber,
+      );
+    }
+
+    await touchConversation(client, currentConversationId);
+
+    await client.query("COMMIT");
+    return { conversationId: currentConversationId, answer, sources };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }

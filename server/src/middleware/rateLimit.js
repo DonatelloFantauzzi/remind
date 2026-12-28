@@ -28,3 +28,11 @@ export const registerLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Troppe richieste, riprova più tardi." },
 });
+
+export const chatLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Troppe richieste, riprova più tardi." },
+});
