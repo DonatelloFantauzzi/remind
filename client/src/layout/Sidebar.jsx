@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NavLink } from "react-router";
 import Accordion from "../components/Accordion";
 import { useAuthStore } from "../features/auth/authStore";
 import DocumentList from "../features/documents/DocumentList";
@@ -14,6 +15,12 @@ const backdropBaseClass =
   "fixed inset-0 z-30 bg-canvas/80 transition-opacity duration-200 md:hidden";
 const backdropOpenClass = "opacity-100";
 const backdropClosedClass = "pointer-events-none opacity-0";
+
+// I link della navigazione
+const navLinkBaseClass =
+  "block rounded-md px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary";
+const navLinkActiveClass = "bg-elevated text-fg";
+const navLinkIdleClass = "text-muted hover:bg-elevated hover:text-fg";
 
 export default function Sidebar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -34,7 +41,6 @@ export default function Sidebar() {
 
   function handleSearchClose() {
     setIsSearchOpen(false);
-    console.log("chiudo la ricerca");
   }
 
   useEffect(() => {
@@ -150,14 +156,28 @@ export default function Sidebar() {
           <Accordion title="Navigazione" defaultOpen>
             <nav aria-label="Navigazione">
               <ul className="flex flex-col gap-1 text-sm">
-                <li className="rounded-md bg-elevated px-2 py-1.5 text-fg">
-                  Grafo
+                <li>
+                  <NavLink
+                    className={({ isActive }) =>
+                      `${navLinkBaseClass} ${isActive ? navLinkActiveClass : navLinkIdleClass}`
+                    }
+                    onClick={handleMenuClose}
+                    to="/graph"
+                  >
+                    Grafo
+                  </NavLink>
                 </li>
-                <li className="rounded-md px-2 py-1.5 text-muted">
-                  Assistente
+                <li>
+                  <NavLink
+                    className={({ isActive }) =>
+                      `${navLinkBaseClass} ${isActive ? navLinkActiveClass : navLinkIdleClass}`
+                    }
+                    onClick={handleMenuClose}
+                    to="/chat"
+                  >
+                    Assistente
+                  </NavLink>
                 </li>
-                <li className="rounded-md px-2 py-1.5 text-muted">Ricerca</li>
-                <li className="rounded-md px-2 py-1.5 text-muted">Timeline</li>
               </ul>
             </nav>
           </Accordion>
