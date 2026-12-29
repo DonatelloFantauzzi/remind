@@ -6,6 +6,7 @@ import {
   createMessage,
   createMessageSource,
   findConversationById,
+  findConversationsByUser,
   touchConversation,
 } from "./chat.queries.js";
 import pool from "../../db/pool.js";
@@ -119,4 +120,10 @@ export async function askQuestion(userId, question, conversationId) {
   } finally {
     client.release();
   }
+}
+
+export async function getConversations(userId) {
+  const conversations = await findConversationsByUser(userId);
+
+  return conversations;
 }

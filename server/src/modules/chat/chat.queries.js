@@ -51,3 +51,12 @@ export async function touchConversation(client, conversationId) {
     [conversationId],
   );
 }
+
+export async function findConversationsByUser(userId) {
+  const result = await pool.query(
+    "SELECT id, title, updated_at FROM conversations WHERE user_id=$1 ORDER BY updated_at DESC",
+    [userId],
+  );
+
+  return result.rows;
+}

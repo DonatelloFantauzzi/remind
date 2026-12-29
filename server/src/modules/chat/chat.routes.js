@@ -1,7 +1,7 @@
 // Route del modulo chat (fase 5)
 import express from "express";
 import requireAuth from "../../middleware/requireAuth.js";
-import { askQuestion } from "./chat.service.js";
+import { askQuestion, getConversations } from "./chat.service.js";
 import { chatLimiter } from "../../middleware/rateLimit.js";
 
 const maxQuestionLength = 500;
@@ -37,6 +37,12 @@ routerChat.post("/", requireAuth, chatLimiter, async (req, res) => {
 
   const result = await askQuestion(userId, formattedQuestion, conversationId);
   return res.status(201).json(result);
+});
+
+routerChat.get("/", requireAuth, async (req, res) => {
+  const userId = req.userId;
+  const conversations = await getConversations(userId);
+  return res.status(200).json({ conversations });
 });
 
 export default routerChat;
