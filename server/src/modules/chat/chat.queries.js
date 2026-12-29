@@ -60,3 +60,21 @@ export async function findConversationsByUser(userId) {
 
   return result.rows;
 }
+
+export async function findMessagesByConversation(conversationId) {
+  const result = await pool.query(
+    "SELECT id, role, content, created_at FROM messages WHERE conversation_id=$1 ORDER BY created_at",
+    [conversationId],
+  );
+
+  return result.rows;
+}
+
+export async function findSourcesByConversation(conversationId) {
+  const result = await pool.query(
+    "SELECT ms.message_id, ms.citation_number, ms.chunk_id, c.document_id, d.filename FROM message_sources AS ms JOIN messages AS m ON m.id=ms.message_id LEFT JOIN chunks AS c ON c.id=ms.chunk_id LEFT JOIN documents AS d ON d.id = c.document_id WHERE m.conversation_id=$1 ORDER BY ms.citation_number",
+    [conversationId],
+  );
+
+  return result.rows;
+}

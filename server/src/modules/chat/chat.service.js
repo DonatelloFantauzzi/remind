@@ -7,6 +7,8 @@ import {
   createMessageSource,
   findConversationById,
   findConversationsByUser,
+  findMessagesByConversation,
+  findSourcesByConversation,
   touchConversation,
 } from "./chat.queries.js";
 import pool from "../../db/pool.js";
@@ -69,9 +71,9 @@ export async function askQuestion(userId, question, conversationId) {
     sources = validNumbers.map((n) => {
       const chunk = relevantChunks[n - 1];
       return {
-        citationNumber: n,
-        chunkId: chunk.id,
-        documentId: chunk.document_id,
+        citation_number: n,
+        chunk_id: chunk.id,
+        document_id: chunk.document_id,
         filename: chunk.filename,
       };
     });
@@ -105,8 +107,8 @@ export async function askQuestion(userId, question, conversationId) {
       await createMessageSource(
         client,
         assistantMessage.id,
-        source.chunkId,
-        source.citationNumber,
+        source.chunk_id,
+        source.citation_number,
       );
     }
 
@@ -126,4 +128,26 @@ export async function getConversations(userId) {
   const conversations = await findConversationsByUser(userId);
 
   return conversations;
+}
+
+export async function getConversation(userId, conversationId) {
+  const conversation = await findConversationById(conversationId, userId);
+  if (!conversation) {
+    const error = new Error("Conversazione non trovata");
+    error.status = 404;
+    throw error;
+  }
+
+  const messages = await findMessagesByConversation(conversationId);
+  const sources = await findSourcesByConversation(conversationId);
+
+  // a ogni battuta attacchiamo le sue fonti
+  const messagesWithSources = messages.map((message) => {
+    const messageSources = sources.filter(
+      (source) => source.message_id === message.id,
+    );
+    return { ...message, sources: messageSources };
+  });
+
+  return messagesWithSources;
 }
