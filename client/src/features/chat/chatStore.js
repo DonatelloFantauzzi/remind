@@ -75,11 +75,33 @@ export const useChatStore = create((set) => ({
       id: crypto.randomUUID(),
     };
 
+    const newConversation = {
+      id: data.conversationId,
+      title: question,
+      updated_at: new Date().toISOString(),
+    };
+
     set((state) => {
       const nextMessages = [...state.messages, userMessage, assistantMessage];
       return { messages: nextMessages, pendingQuestion: null };
     });
 
+    if (!conversationId) {
+      set((state) => {
+        const nextConversations = [newConversation, ...state.conversations];
+        return { conversations: nextConversations };
+      });
+    }
+
     return data.conversationId;
+  },
+
+  clearMessages: async () => {
+    set({
+      messages: [],
+      messagesLoaded: true,
+      messagesError: null,
+      askError: null,
+    });
   },
 }));

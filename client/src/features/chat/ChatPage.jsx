@@ -13,16 +13,15 @@ function ChatPage() {
   const loadMessages = useChatStore((state) => state.loadMessages);
   const pendingQuestion = useChatStore((state) => state.pendingQuestion);
   const askError = useChatStore((state) => state.askError);
+  const clearMessages = useChatStore((state) => state.clearMessages);
 
   useEffect(() => {
     if (conversationId) {
       loadMessages(conversationId);
+    } else {
+      clearMessages();
     }
-  }, [loadMessages, conversationId]);
-
-  if (!conversationId) {
-    return <p className="text-muted">Fai una domanda ai tuoi documenti</p>;
-  }
+  }, [loadMessages, conversationId, clearMessages]);
 
   if (!messagesLoaded) {
     return (
@@ -41,9 +40,12 @@ function ChatPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col">
+    <div className="mx-auto -mb-6 flex min-h-[calc(100dvh-5.5rem)] w-full max-w-3xl flex-col md:min-h-[calc(100dvh-1.5rem)]">
       <h1 className="text-2xl font-semibold">Assistente</h1>
-      <ul className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+      {messages.length === 0 && !pendingQuestion && (
+        <p className="mt-2 text-muted">Fai una domanda ai tuoi documenti</p>
+      )}
+      <ul className="mt-6 flex flex-1 flex-col gap-4">
         {messages.map((message) => {
           return <Message key={message.id} message={message} />;
         })}
@@ -58,12 +60,14 @@ function ChatPage() {
           </>
         )}
       </ul>
-      {askError && (
-        <p role="alert" className="mt-4 text-sm text-danger">
-          {askError}
-        </p>
-      )}
-      <QuestionForm conversationId={conversationId} />
+      <div className="sticky bottom-0 bg-canvas pb-6 pt-4">
+        {askError && (
+          <p role="alert" className="mt-4 text-sm text-danger">
+            {askError}
+          </p>
+        )}
+        <QuestionForm conversationId={conversationId} />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useChatStore } from "./chatStore";
+import { useNavigate } from "react-router";
 
 // Il campo per fare una domanda (fase 5)
 function QuestionForm({ conversationId }) {
@@ -7,6 +8,8 @@ function QuestionForm({ conversationId }) {
   const [question, setQuestion] = useState("");
   const pendingQuestion = useChatStore((state) => state.pendingQuestion);
   const sendQuestion = useChatStore((state) => state.sendQuestion);
+
+  const navigate = useNavigate();
 
   // 2. handleSubmit
 
@@ -16,6 +19,9 @@ function QuestionForm({ conversationId }) {
     const newConversationId = await sendQuestion(question, conversationId);
     if (!newConversationId) return;
     setQuestion("");
+    if (!conversationId) {
+      navigate(`/chat/${newConversationId}`);
+    }
   }
 
   return (
