@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useChatStore } from "./chatStore";
 import { useEffect } from "react";
 import Message from "./Message";
+import QuestionForm from "./QuestionForm";
 function ChatPage() {
   // 1. l'id della chat, dall'indirizzo
   const { conversationId } = useParams();
@@ -10,6 +11,8 @@ function ChatPage() {
   const messagesLoaded = useChatStore((state) => state.messagesLoaded);
   const messagesError = useChatStore((state) => state.messagesError);
   const loadMessages = useChatStore((state) => state.loadMessages);
+  const pendingQuestion = useChatStore((state) => state.pendingQuestion);
+  const askError = useChatStore((state) => state.askError);
 
   useEffect(() => {
     if (conversationId) {
@@ -44,7 +47,23 @@ function ChatPage() {
         {messages.map((message) => {
           return <Message key={message.id} message={message} />;
         })}
+        {pendingQuestion && (
+          <>
+            <Message
+              message={{ role: "user", content: pendingQuestion, sources: [] }}
+            />
+            <li role="status" className="animate-pulse text-sm text-muted">
+              Sto scrivendo…
+            </li>
+          </>
+        )}
       </ul>
+      {askError && (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {askError}
+        </p>
+      )}
+      <QuestionForm conversationId={conversationId} />
     </div>
   );
 }

@@ -10,6 +10,9 @@ export const useChatStore = create((set) => ({
   messagesLoaded: false,
   messagesError: null,
 
+  pendingQuestion: null,
+  askError: null,
+
   loadConversations: async () => {
     let data;
     set({ conversationsLoaded: false, conversationsError: null });
@@ -29,7 +32,7 @@ export const useChatStore = create((set) => ({
 
   loadMessages: async (conversationId) => {
     let data;
-    set({ messagesLoaded: false, messagesError: null });
+    set({ messagesLoaded: false, messagesError: null, askError: null });
     try {
       data = await request(`/chat/${conversationId}`);
     } catch (error) {
@@ -42,5 +45,41 @@ export const useChatStore = create((set) => ({
       messagesLoaded: true,
       messagesError: null,
     });
+  },
+
+  sendQuestion: async (question, conversationId) => {
+    let data;
+    set({ pendingQuestion: question, askError: null });
+
+    try {
+      data = await request("/chat", {
+        method: "POST",
+        body: { question, conversationId },
+      });
+    } catch (error) {
+      set({ pendingQuestion: null, askError: error.message });
+      return;
+    }
+
+    const userMessage = {
+      content: question,
+      sources: [],
+      role: "user",
+      id: crypto.randomUUID(),
+    };
+
+    const assistantMessage = {
+      content: data.answer,
+      sources: data.sources,
+      role: "assistant",
+      id: crypto.randomUUID(),
+    };
+
+    set((state) => {
+      const nextMessages = [...state.messages, userMessage, assistantMessage];
+      return { messages: nextMessages, pendingQuestion: null };
+    });
+
+    return data.conversationId;
   },
 }));
