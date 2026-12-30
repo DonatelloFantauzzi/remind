@@ -1,7 +1,7 @@
 // Pagina dell'assistente (fase 5)
 import { useParams } from "react-router";
 import { useChatStore } from "./chatStore";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Message from "./Message";
 import QuestionForm from "./QuestionForm";
 function ChatPage() {
@@ -14,6 +14,11 @@ function ChatPage() {
   const pendingQuestion = useChatStore((state) => state.pendingQuestion);
   const askError = useChatStore((state) => state.askError);
   const clearMessages = useChatStore((state) => state.clearMessages);
+  const pendingConversationId = useChatStore(
+    (state) => state.pendingConversationId,
+  );
+
+  const bottomRef = useRef(null);
 
   useEffect(() => {
     if (conversationId) {
@@ -22,6 +27,10 @@ function ChatPage() {
       clearMessages();
     }
   }, [loadMessages, conversationId, clearMessages]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView();
+  }, [messages, pendingQuestion]);
 
   if (!messagesLoaded) {
     return (
@@ -49,7 +58,7 @@ function ChatPage() {
         {messages.map((message) => {
           return <Message key={message.id} message={message} />;
         })}
-        {pendingQuestion && (
+        {pendingQuestion && pendingConversationId === conversationId && (
           <>
             <Message
               message={{ role: "user", content: pendingQuestion, sources: [] }}
@@ -68,6 +77,7 @@ function ChatPage() {
         )}
         <QuestionForm conversationId={conversationId} />
       </div>
+      <div ref={bottomRef}></div>
     </div>
   );
 }

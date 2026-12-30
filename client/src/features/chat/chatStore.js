@@ -13,6 +13,9 @@ export const useChatStore = create((set) => ({
   pendingQuestion: null,
   askError: null,
 
+  openConversationId: undefined,
+  pendingConversationId: undefined,
+
   loadConversations: async () => {
     let data;
     set({ conversationsLoaded: false, conversationsError: null });
@@ -32,7 +35,12 @@ export const useChatStore = create((set) => ({
 
   loadMessages: async (conversationId) => {
     let data;
-    set({ messagesLoaded: false, messagesError: null, askError: null });
+    set({
+      messagesLoaded: false,
+      messagesError: null,
+      askError: null,
+      openConversationId: conversationId,
+    });
     try {
       data = await request(`/chat/${conversationId}`);
     } catch (error) {
@@ -49,7 +57,11 @@ export const useChatStore = create((set) => ({
 
   sendQuestion: async (question, conversationId) => {
     let data;
-    set({ pendingQuestion: question, askError: null });
+    set({
+      pendingQuestion: question,
+      pendingConversationId: conversationId,
+      askError: null,
+    });
 
     try {
       data = await request("/chat", {
@@ -82,6 +94,9 @@ export const useChatStore = create((set) => ({
     };
 
     set((state) => {
+      if (state.openConversationId !== conversationId) {
+        return { pendingQuestion: null };
+      }
       const nextMessages = [...state.messages, userMessage, assistantMessage];
       return { messages: nextMessages, pendingQuestion: null };
     });
@@ -90,6 +105,22 @@ export const useChatStore = create((set) => ({
       set((state) => {
         const nextConversations = [newConversation, ...state.conversations];
         return { conversations: nextConversations };
+      });
+    } else {
+      set((state) => {
+        const currentConversation = state.conversations.find(
+          (conversation) => conversation.id === conversationId,
+        );
+
+        if (!currentConversation) {
+          return {};
+        }
+
+        const otherConversations = state.conversations.filter(
+          (conversation) => conversation.id !== conversationId,
+        );
+
+        return { conversations: [currentConversation, ...otherConversations] };
       });
     }
 
@@ -102,6 +133,7 @@ export const useChatStore = create((set) => ({
       messagesLoaded: true,
       messagesError: null,
       askError: null,
+      openConversationId: undefined,
     });
   },
 }));
