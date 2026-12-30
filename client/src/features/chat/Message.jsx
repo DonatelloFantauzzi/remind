@@ -1,5 +1,6 @@
 // Una battuta della conversazione (fase 5)
 import Markdown from "react-markdown";
+import SourceList from "./SourceList";
 
 const messageBaseClass = "rounded-2xl px-4 py-3 text-sm";
 const messageUserClass =
@@ -14,9 +15,12 @@ function Message({ message }) {
       {message.role === "user" ? (
         message.content
       ) : (
-        <div className="prose prose-sm prose-invert max-w-none">
-          <Markdown>{message.content}</Markdown>
-        </div>
+        <>
+          <div className="prose prose-sm prose-invert max-w-none">
+            <Markdown>{message.content}</Markdown>
+          </div>
+          <SourceList sources={message.sources} />
+        </>
       )}
     </li>
   );
