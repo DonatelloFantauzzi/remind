@@ -13,7 +13,7 @@ export default function Accordion({
   }
 
   return (
-    <section className={`flex min-h-0 flex-col ${className}`}>
+    <section className={`flex min-h-0 flex-col ${isOpen ? className : ""}`}>
       <h2>
         <button
           type="button"

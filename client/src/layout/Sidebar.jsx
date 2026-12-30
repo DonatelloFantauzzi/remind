@@ -4,6 +4,7 @@ import Accordion from "../components/Accordion";
 import { useAuthStore } from "../features/auth/authStore";
 import DocumentList from "../features/documents/DocumentList";
 import CommandSearch from "../features/search/CommandSearch";
+import ConversationList from "../features/chat/ConversationList";
 
 const panelBaseClass =
   "fixed inset-y-0 left-0 z-40 flex min-h-0 w-72 flex-col gap-4 border-r border-line bg-surface p-4 transition-[transform,visibility] duration-200 md:visible md:static md:z-auto md:w-auto md:flex-1 md:translate-x-0 md:border-r-0 md:bg-transparent md:p-0 md:transition-none";
@@ -184,6 +185,10 @@ export default function Sidebar() {
 
           <Accordion title="Documenti" defaultOpen className="flex-1">
             <DocumentList />
+          </Accordion>
+
+          <Accordion title="Chat" defaultOpen className="flex-1">
+            <ConversationList onNavigate={handleMenuClose} />
           </Accordion>
         </div>
 
