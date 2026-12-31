@@ -4,7 +4,11 @@
 import { createHash } from "node:crypto";
 import { extractText } from "./extract.js";
 import pool from "../../db/pool.js";
-import { createDocument, findDocumentsByUser } from "./documents.queries.js";
+import {
+  createDocument,
+  findDocumentsByUser,
+  findPassageByChunk,
+} from "./documents.queries.js";
 import { createJob, findJobById } from "../../jobs/jobs.queries.js";
 
 // funzione esportata per il caricamento di un documento
@@ -79,4 +83,25 @@ export async function getDocuments(userId) {
   const documents = await findDocumentsByUser(userId);
 
   return documents;
+}
+
+export async function getPassage(chunkId, userId) {
+  let passage;
+  try {
+    passage = await findPassageByChunk(chunkId, userId);
+  } catch (error) {
+    if (error.code === "22P02") {
+      const err = new Error("Passaggio non trovato");
+      err.status = 404;
+      throw err;
+    }
+    throw error;
+  }
+  if (!passage) {
+    const err = new Error("Passaggio non trovato");
+    err.status = 404;
+    throw err;
+  }
+
+  return passage;
 }

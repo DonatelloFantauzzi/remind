@@ -5,6 +5,7 @@ import upload from "../../middleware/upload.js";
 import {
   getDocuments,
   getJobStatus,
+  getPassage,
   uploadDocument,
 } from "./documents.service.js";
 
@@ -34,6 +35,15 @@ routerDocuments.get("/jobs/:jobId", requireAuth, async (req, res) => {
   const job = await getJobStatus(jobId, userId);
 
   return res.status(200).json({ job });
+});
+
+routerDocuments.get("/passages/:chunkId", requireAuth, async (req, res) => {
+  const userId = req.userId;
+  const chunkId = req.params.chunkId;
+
+  const passage = await getPassage(chunkId, userId);
+
+  return res.status(200).json({ passage });
 });
 
 // 4. Export del router

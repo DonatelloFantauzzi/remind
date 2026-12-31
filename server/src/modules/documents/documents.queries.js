@@ -62,3 +62,16 @@ export async function findDocumentsByUser(userId) {
 
   return result.rows;
 }
+
+export async function findPassageByChunk(chunkId, userId) {
+  const result = await pool.query(
+    "SELECT d.filename, d.text, c.start_offset, c.end_offset FROM chunks AS c JOIN documents AS d ON d.id = c.document_id WHERE c.id=$1 AND c.user_id=$2",
+    [chunkId, userId],
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows[0];
+}
